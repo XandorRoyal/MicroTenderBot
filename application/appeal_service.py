@@ -1,4 +1,5 @@
-from typing import Protocol
+from collections.abc import Callable, Coroutine
+from typing import Any, Protocol
 
 from domain.appeal import AppealDraft, AppealThreadReference
 from domain.exceptions import AppealIdRequiredError
@@ -69,15 +70,25 @@ class AppealService:
         )
         return await self.repository.create_appeal(appeal.get("id"), draft)
 
-    async def close(self, current_channel_id: int | None) -> AppealThreadReference:
+    async def _thread_action(
+        self,
+        current_channel_id: int | None,
+        action: Callable[[int], Coroutine[Any, Any, Any]],
+    ) -> AppealThreadReference:
         if current_channel_id is None:
             raise AppealIdRequiredError("Run this command inside the appeal thread.")
 
         appeal_id, target_thread = await self.repository.resolve_current_appeal(
             current_channel_id=current_channel_id,
         )
-        await self.gateway.close_appeal(appeal_id)
+        await action(appeal_id)
         return target_thread
+
+    async def close(self, current_channel_id: int | None) -> AppealThreadReference:
+        return await self._thread_action(
+            current_channel_id,
+            lambda appeal_id: self.gateway.close_appeal(appeal_id),
+        )
 
     async def archive_thread(self, thread_id: int) -> None:
         await self.repository.close_appeal_thread(thread_id)
@@ -88,30 +99,20 @@ class AppealService:
         pledger_id: int,
         amount: int,
     ) -> AppealThreadReference:
-        if current_channel_id is None:
-            raise AppealIdRequiredError("Run this command inside the appeal thread.")
         if amount <= 0:
             raise ValueError("amount must be greater than 0")
-
-        appeal_id, target_thread = await self.repository.resolve_current_appeal(
-            current_channel_id=current_channel_id,
+        return await self._thread_action(
+            current_channel_id,
+            lambda appeal_id: self.gateway.lend_to_appeal(
+                appeal_id=appeal_id, pledger_id=pledger_id, amount=amount
+            ),
         )
-        await self.gateway.lend_to_appeal(
-            appeal_id=appeal_id,
-            pledger_id=pledger_id,
-            amount=amount,
-        )
-        return target_thread
 
     async def activate(self, current_channel_id: int | None) -> AppealThreadReference:
-        if current_channel_id is None:
-            raise AppealIdRequiredError("Run this command inside the appeal thread.")
-
-        appeal_id, target_thread = await self.repository.resolve_current_appeal(
-            current_channel_id=current_channel_id,
+        return await self._thread_action(
+            current_channel_id,
+            lambda appeal_id: self.gateway.activate_appeal(appeal_id),
         )
-        await self.gateway.activate_appeal(appeal_id)
-        return target_thread
 
     async def repay(
         self,
@@ -119,17 +120,11 @@ class AppealService:
         payer_id: int,
         amount: int,
     ) -> AppealThreadReference:
-        if current_channel_id is None:
-            raise AppealIdRequiredError("Run this command inside the appeal thread.")
         if amount <= 0:
             raise ValueError("amount must be greater than 0")
-
-        appeal_id, target_thread = await self.repository.resolve_current_appeal(
-            current_channel_id=current_channel_id,
+        return await self._thread_action(
+            current_channel_id,
+            lambda appeal_id: self.gateway.repay_appeal(
+                appeal_id=appeal_id, payer_id=payer_id, amount=amount
+            ),
         )
-        await self.gateway.repay_appeal(
-            appeal_id=appeal_id,
-            payer_id=payer_id,
-            amount=amount,
-        )
-        return target_thread

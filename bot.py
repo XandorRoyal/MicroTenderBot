@@ -7,14 +7,18 @@ from discord_adapter import register_commands
 from infrastructure import DiscordAppealRepository, RestClient, Settings
 
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
-)
+_LOG_FORMAT = "%(asctime)s | %(levelname)s | %(name)s | %(message)s"
+logging.basicConfig(level=logging.INFO, format=_LOG_FORMAT)
 logger = logging.getLogger(__name__)
 
 
 settings = Settings.from_env()
+
+if settings.output_logging:
+    _file_handler = logging.FileHandler(settings.output_logging, encoding="utf-8")
+    _file_handler.setFormatter(logging.Formatter(_LOG_FORMAT))
+    logging.getLogger().addHandler(_file_handler)
+    logger.info("File logging enabled: %s", settings.output_logging)
 
 intents = Intents.default()
 intents.message_content = True
