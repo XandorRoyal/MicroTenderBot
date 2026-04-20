@@ -111,3 +111,11 @@ class RestClient:
             f"account/balance/{discord_id}",
             default_error="Backend balance request failed",
         )
+
+    async def add_balance(self, discord_id: int, amount: int) -> dict | str | int | float | None:
+        return await self._request(
+            "POST",
+            f"account/add_balance/{discord_id}",
+            params={"amount": amount},
+            default_error="Backend add balance request failed",
+        )

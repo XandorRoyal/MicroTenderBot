@@ -77,3 +77,12 @@ class AuthService:
             return balance
 
         raise ValueError("Unexpected backend response while fetching balance")
+
+    async def add_balance(self, discord_id: int, amount: int) -> str:
+        if amount <= 0:
+            raise ValueError("amount must be greater than 0")
+
+        logger.info("Adding balance for discord_id=%s amount=%s", discord_id, amount)
+        await self.rest_client.add_balance(discord_id, amount)
+
+        return await self.get_balance(discord_id)

@@ -158,3 +158,38 @@ def register_auth_commands(
             f"Your balance is: {balance}",
             ephemeral=True,
         )
+
+    @app_commands.describe(amount="The amount to add to your balance")
+    @tree.command(name="addbalance", description="Adds to your balance", guild=guild)
+    async def addbalance(interaction: Interaction, amount: int) -> None:
+        logger.info(
+            "/addbalance invoked by user_id=%s amount=%s",
+            interaction.user.id,
+            amount,
+        )
+        try:
+            new_balance = await auth_service.add_balance(
+                discord_id=interaction.user.id,
+                amount=amount,
+            )
+        except ValueError as exc:
+            logger.warning(
+                "/addbalance failed for user_id=%s: %s",
+                interaction.user.id,
+                exc,
+            )
+            await interaction.response.send_message(str(exc), ephemeral=True)
+            return
+        except Exception:
+            logger.exception("/addbalance backend call failed for user_id=%s", interaction.user.id)
+            await interaction.response.send_message(
+                "Could not reach the backend add balance service.",
+                ephemeral=True,
+            )
+            return
+
+        await interaction.response.send_message(
+            f"Added {amount} to your balance. Your new balance is: {new_balance}",
+            ephemeral=True,
+        )
+
