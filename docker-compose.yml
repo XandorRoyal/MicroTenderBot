@@ -1,0 +1,9 @@
+services:
+  tenderbot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tenderbot
+    restart: unless-stopped
+    env_file:
+      - .env
