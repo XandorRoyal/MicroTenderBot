@@ -87,27 +87,27 @@ class RestClient:
     async def get_linked_mc_username(self, discord_id: int) -> dict:
         return await self._request(
             "GET",
-            f"auth/get_linked_mc_username/{discord_id}",
+            f"account/get_linked_mc_username/{discord_id}",
             default_error="Backend linked account request failed",
         )
 
     async def unlink_minecraft(self, discord_id: int) -> dict | None:
         return await self._request(
             "PUT",
-            f"auth/unlink_minecraft/{discord_id}",
+            f"account/unlink_minecraft/{discord_id}",
             default_error="Backend unlink request failed",
         )
 
     async def get_id_from_discord(self, discord_id: int) -> dict | str | int:
         return await self._request(
             "GET",
-            f"auth/get_id_from_discord/{discord_id}",
+            f"account/get_id_from_discord/{discord_id}",
             default_error="Backend account id lookup request failed",
         )
 
     async def get_balance(self, discord_id: int) -> dict | str | int | float:
         return await self._request(
             "GET",
-            f"auth/balance/{discord_id}",
+            f"account/balance/{discord_id}",
             default_error="Backend balance request failed",
         )

@@ -1,1 +1,2 @@
-from .commands import register_commands
+from .appeal_commands import register_appeal_commands
+from .auth_commands import register_auth_commands

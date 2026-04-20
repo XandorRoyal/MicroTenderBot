@@ -3,7 +3,7 @@ import logging
 from discord import Client, Intents, Object, app_commands
 
 from application import AppealService, AuthService
-from discord_adapter import register_commands
+from discord_adapter import register_appeal_commands, register_auth_commands
 from infrastructure import DiscordAppealRepository, RestClient, Settings
 
 
@@ -38,12 +38,16 @@ appeal_service = AppealService(
 )
 auth_service = AuthService(rest_client=rest_client)
 
-register_commands(
+register_auth_commands(
+    tree=tree,
+    guild_id=settings.guild_id,
+    auth_service=auth_service,
+    settings=settings,
+)
+register_appeal_commands(
     tree=tree,
     guild_id=settings.guild_id,
     appeal_service=appeal_service,
-    auth_service=auth_service,
-    settings=settings,
 )
 logger.info("Commands registered for guild_id=%s", settings.guild_id)
 
